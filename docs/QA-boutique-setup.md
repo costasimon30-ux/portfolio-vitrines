@@ -1,5 +1,11 @@
 # QA — Ligne Posée / boutique-setup
 
+## Contrôle HTTP ciblé de LP-QA-02 — 8 décembre 2026
+
+GET indépendant de `https://ligne-posee.costa-simon30.workers.dev/assets/produits/NOTICE.md` : **HTTP 200**, `Content-Type: text/plain; charset=utf-8`, **1 455 octets**. La réponse contient la notice des illustrations générées. **LP-QA-02 : clos pour l'accessibilité de cette URL publique et son type HTTP à cette date**, en complément de sa clôture sur l'artefact local du rapport `bb2dec5` ci-dessous. Le constat public antérieur de 404 concernait l'ancienne URL `/NOTICE-VISUELS.md` et reste conservé comme historique. Aucun autre parcours Ligne Posée, inventaire exhaustif du Worker ou Dashboard n'a été rejoué ici ; ce GET ne clôt pas PUB-11-01 ni les autres réserves.
+
+---
+
 ## Contre-recette indépendante du correctif `01fedd1` — artefact local non publié — 4 novembre 2026
 
 **Verdict ciblé : CR-LP-MENU-02 / P2 clos localement sur `01fedd19cc99b52cd6880f1a260070062373c0ab` pour le premier `pageshow` et le retour bfcache.** Cette clôture ne s'applique **pas** à la version Cloudflare `178a70e3`, qui sert encore le précédent `2705fb5` au moment de la mission selon Simon ; aucun nouveau dépôt, rollback ou contrôle hébergé du correctif n'a été effectué. Le rapport de la version publiée ci-dessous conserve donc son constat historique de P2 ouvert **en ligne**.

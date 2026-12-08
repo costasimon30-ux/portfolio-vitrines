@@ -1,5 +1,39 @@
 # QA / Audit — portfolio
 
+## Recette indépendante ciblée — 8 décembre 2026 — source `6e9bc81`
+
+**Verdict : favorable pour les lots texte `ec728e1` et capture `c1a4822` dans le paquet local assemblé depuis `6e9bc816aa3a74e1d5c7bf8b481d5d0da199ae1d`, sur les scénarios ci-dessous. Aucun défaut nouveau reproductible n'a été relevé dans ce périmètre.** Le portfolio public sert encore l'ancien titre lors du GET du 8 décembre ; cette recette ne valide donc pas la publication des nouveaux lots. Les réserves historiques qui portent sur l'hébergement, le zoom natif et les autres périmètres ne changent pas d'état.
+
+### Source, paquet et version servie
+
+- Worktree propre avant essai ; `origin/main` actualisé et checkout du SHA exact. Le lot texte touche `sites/portfolio/index.html` et `404.html` ; le lot capture touche `index.html`, `assets/images/NOTICE.md` et `ligne-posee-accueil-16-9.webp` ; `6e9bc81` actualise seulement `README.md` et `CLAUDE.md`. Ces comptes rendus de l'Implémentation n'ont pas servi de preuve QA.
+- `node scripts/assemble-site.mjs portfolio --environment production` : **code 0**, Node **22.23.2**, **21 fichiers**, **311,2 Kio**, `index, follow`, 404 `noindex, follow`, 17 règles MIME ; sortie `sites/portfolio/dist/` servie en HTTP local sur `127.0.0.1:8820`. La capture assemblée a le SHA-256 `81c1a8cf9789c9d825c6e12d283f36274adf0839ff8a08287ec0d3c8ff127134`, identique à la notice.
+- GET direct de `https://portfolio-simon-costa.costa-simon30.workers.dev/` le **8 décembre 2026** : `200`, `text/html; charset=utf-8`, titre ancien « Simon COSTA — Développeur front-end » présent, nouveau titre absent. Les changements de `ec728e1`/`c1a4822` ne sont pas attestés sur ce Worker. Aucun Dashboard ni déploiement Cloudflare contrôlé ou modifié par QA.
+
+### Texte, métadonnées et documentation
+
+- Comparaison de `index.html` et `404.html` aux formulations validées mot pour mot dans `docs/DIRECTION.md` du 8 décembre, en traitant les espaces insécables HTML comme des espaces : titre et `og:title`, description et `og:description`, libellé d'accueil et des deux pieds, disponibilité, trois paragraphes « À propos », introduction des prestations, socle technique et contact concordent. Les quatre cartes restent **Site vitrine, Refonte de pages, Application web, Mise en ligne**. La 404 conserve son titre propre, `noindex, follow` et le retour `/`.
+- Le texte indique First Line Analyst chez Computacenter depuis avril 2022 et décrit les trois missions validées. Il cite le **certificat de compétences Tuto.com du 22 juin 2026, formation de 88 heures**, sans prétendre au titre ni au bloc RNCP. « Indépendant » ne figure que dans la proposition conditionnelle du contact ; les mentions légales présentent Simon comme particulier sans activité commerciale déclarée. Pas d'âge, de code « écrit à la main », ni de promesse WCAG/lecteur d'écran trouvés dans ces deux pages.
+- `README.md` et `CLAUDE.md` décrivent les quatre sites et leur statut, le dépôt manuel Workers Static Assets, la séparation entre source Git, paquet `dist/` et version servie, et l'absence de publication par un simple push. Les URL absolues `og:url`, `og:image` et canonical restent commentées dans la source ; leur absence est antérieure aux lots et n'est pas déclarée corrigée.
+
+### Rendu et interactions du paquet local
+
+| Scénario exécuté dans Chrome | Résultat observé |
+| --- | --- |
+| Accueil, carte Ligne Posée et `/404.html` à **320, 375, 768, 1440 CSS px**, en **Clair et Sombre** | Huit combinaisons largeur/thème sur l'accueil et huit sur la 404 : `scrollWidth <= clientWidth`, libellés, CTA et pied lisibles ; capture de la carte chargée (`naturalWidth=880`). Carte inspectée à 320 en Sombre : l'image miniature rend son texte interne petit, tandis que le titre, la description et le lien de la carte restent lisibles. Un seul panneau de projet est présenté par les onglets actifs. |
+| Onglets, clavier et focus | Clic sur Ligne Posée : onglet `aria-selected=true`, focus sur l'onglet, lien de démo vers le Worker Ligne Posée. Flèche gauche : focus passe à La Tablée sans changer la sélection, conformément à l'activation manuelle ; contour de focus `solid`. Le texte alternatif de la capture décrit le bandeau, le menu, l'accroche, le CTA et le module à tiroir visibles. |
+| 404 et retour | La 404 locale affiche « Page introuvable », le pied approuvé et le lien `/`. Clic sur « Revenir à l'accueil » : retour à la racine, thème Sombre conservé. Le serveur statique local ne prouve pas le statut HTTP d'une URL inconnue sur Cloudflare. |
+| Liens utiles et thème | Pas de lien vide ou `href="#"` dans l'accueil rendu ; URL de démo Ligne Posée exacte, ancre contact et `mailto:` présents. Bascule Clair/Sombre fonctionnelle et mémorisée à la navigation vers la 404. Les trois autres liens externes et le client mail n'ont pas été ouverts dans cette passe ciblée. |
+
+### Capture et notice Ligne Posée
+
+- Inspection visuelle du WebP versionné **880 × 495** : bandeau « Boutique fictive — aucun achat possible. », marque et bouton Menu fermé, titre, accroche, CTA et module à tiroir noir. Sur l'accueil public chargé séparément le 8 décembre, les mêmes éléments et la même composition sont présents, avec un **tapis** tiré à ce chargement (`tap-02-640.webp`) ; cette différence de produit est cohérente avec la rotation. La notice de la capture identifie `ran-05`, les **14** illustrations possibles, la date et la méthode de prise, l'absence de retouche et la provenance générée. SHA du fichier conforme à sa notice. La version Cloudflare `ccfd6159` inscrite dans la notice n'a pas été vérifiée au Dashboard par QA ; cette comparaison visuelle ne prouve pas à elle seule une identité complète d'octets entre le site public et `7bc01a6`.
+- GET indépendant de la notice publique `https://ligne-posee.costa-simon30.workers.dev/assets/produits/NOTICE.md` le 8 décembre : **`200`, `text/plain; charset=utf-8`, 1 455 octets**. Cette preuve actualise LP-QA-02 dans `docs/QA-boutique-setup.md`, sans effacer le constat historique de 404 ni transformer ce contrôle ciblé en recette complète de Ligne Posée.
+
+**Limites :** pas de zoom navigateur natif 200 %, de préférence de mouvement réduit, de lecteur d'écran, d'autre navigateur/appareil physique, de Web Vitals terrain ni de contrôle exhaustif des octets et en-têtes du portfolio hébergé. Les réserves antérieures ne sont pas closes par absence de reproduction dans cette recette ciblée. Aucun fichier du site ou de configuration n'a été modifié.
+
+---
+
 ## Recette locale ciblée — 26 octobre 2026 — source 35b1056
 
 **Verdict : favorable sur les parcours locaux exercés ; les deux P2 constatés sur `af3127f` ne se reproduisent plus dans leurs scénarios de référence. Aucun P0/P1 nouveau observé.** Ce verdict porte exclusivement sur la sortie de production locale de `35b1056ba9bcb53e2c907c5f63d3da42a0211dbf`. Il ne qualifie ni le paquet réellement servi par Cloudflare, ni un déploiement futur. Les réserves historiques acceptées restent dans leur état antérieur.
