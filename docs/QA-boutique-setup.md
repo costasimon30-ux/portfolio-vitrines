@@ -1,5 +1,16 @@
 # QA — Ligne Posée / boutique-setup
 
+## Contre-recette clavier CR-LP-THEME-01 — 9 décembre 2026 — source `ac9f050`
+
+**Verdict ciblé : CR-LP-THEME-01 / P3 clos localement pour l'ordre de focus exercé sur `ac9f050cb5662ddd60868d54361a7ab54f2ad93c`, à 375 et 1440 px CSS.** Ce verdict ne rejoue pas la recette complète du thème au SHA précédent et ne qualifie pas une publication.
+
+- Worktree propre avant essai ; checkout du SHA exact après actualisation de `origin/main`. Assemblage `node scripts/assemble-site.mjs boutique-setup --environment production` sous Node 22.23.2 : **89 fichiers, 1 151,8 Kio, 88 règles MIME** ; sortie servie sur `127.0.0.1:8834`. Tests ciblés `theme.test.mjs` et `menu.test.mjs` : **25 réussites, 0 échec**. Les observations ci-dessous sont celles de Chrome sur le paquet local, distinctes des tests du dépôt.
+- Sur **catalogue à 375 px**, menu fermé : Tab depuis la marque → **Menu → Clair → Sombre**, puis champ de recherche ; Maj+Tab revient par **Sombre → Clair → Menu → marque**. Menu ouvert : focus initial sur Accueil ; Tab depuis la marque → **Fermer → Clair → Sombre → Accueil → Catalogue → Panier**. En sens inverse, Maj+Tab remonte ce même ordre ; depuis la marque, le bouclage atteint Panier. `aria-expanded=true`, aucun débordement horizontal mesuré. Choisir Clair pendant l'ouverture garde le volet ouvert ; Échap le ferme et rend le focus à Menu ; Clair demeure après rechargement.
+- Sur **catalogue à 1440 px**, le même ordre Tab et Maj+Tab est observé menu fermé. Menu ouvert, Tab donne **Fermer → Clair → Sombre → Accueil → Catalogue → Panier** ; Maj+Tab depuis Panier revient par **Catalogue → Accueil → Sombre → Clair → Fermer → marque**. Les trois liens du volet ont été activés : les H1 chargés sont respectivement « Panier », « Ligne Posée » et « Catalogue ». Choisir Sombre dans le volet, puis Échap : fermeture, focus rendu à Menu ; Sombre reste sélectionné après rechargement. Aucun débordement horizontal mesuré dans l'état ouvert.
+- **Portée :** seuls le catalogue et ces deux largeurs ont été rejoués dans cette contre-recette ; ni les six autres pages, ni le zoom navigateur natif qui avait révélé le P3 chez le Reviewer, ni les modes de contraste forcé/mouvement réduit n'ont été retestés ici. La correction aligne le trajet observé sur le placement visuel de l'en-tête à ces largeurs ; les réserves et limites du rapport précédent restent inchangées. Aucun Cloudflare touché.
+
+---
+
 ## Recette indépendante ciblée du thème — 9 décembre 2026 — source `50ab99b`
 
 **Verdict : favorable pour les parcours locaux et états de thème effectivement exercés sur `50ab99b6098f1e484c70a67cfcfe9a6498ec8d54` ; aucun défaut nouveau reproductible relevé dans ces scénarios.** Le zoom navigateur natif à 200 %, le contraste forcé et la préférence de mouvement réduit n'ont pas pu être activés dans ce navigateur : ce verdict ne les couvre pas. Il ne valide pas non plus une publication Cloudflare.
