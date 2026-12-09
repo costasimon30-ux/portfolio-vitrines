@@ -15,7 +15,7 @@ const lire = (f) => fs.readFileSync(path.join(racineSite, f), "utf8");
 const PAGES = ["index.html", "catalogue.html", "produit.html", "panier.html", "commande.html", "confirmation.html", "404.html"];
 const css = lire("css/style.css");
 
-test("sept pages : theme.js classique avant la feuille de style ; commande « Thème » Clair/Sombre avant « Menu »", () => {
+test("sept pages : theme.js classique avant la feuille de style ; commande « Thème » Clair/Sombre après « Menu »", () => {
   for (const f of PAGES) {
     const html = lire(f);
     const p = f === "404.html" ? "/" : "";
@@ -25,7 +25,7 @@ test("sept pages : theme.js classique avant la feuille de style ; commande « Th
     assert.ok(script < tete.indexOf(`<link rel="stylesheet" href="${p}css/style.css">`), `${f} : avant le CSS, donc avant le premier rendu`);
     const entete = html.slice(html.indexOf('<header class="site-header">'), html.indexOf("</header>"));
     assert.match(entete, /<div class="theme" role="group" aria-labelledby="theme-titre">\s*<span class="theme__titre" id="theme-titre">Thème<\/span>\s*<button class="theme__choix" type="button" data-theme-choix="clair" aria-pressed="false">Clair<\/button>\s*<button class="theme__choix" type="button" data-theme-choix="sombre" aria-pressed="false">Sombre<\/button>\s*<\/div>/, f);
-    assert.ok(entete.indexOf('class="marque"') < entete.indexOf('class="theme"') && entete.indexOf('class="theme"') < entete.indexOf('id="menu-bouton"'), `${f} : ordre marque, thème, menu`);
+    assert.ok(entete.indexOf('class="marque"') < entete.indexOf('id="menu-bouton"') && entete.indexOf('id="menu-bouton"') < entete.indexOf('class="theme"') && entete.indexOf('class="theme"') < entete.indexOf('id="volet-nav"'), `${f} : ordre marque, menu, thème, volet (CR-LP-THEME-01)`);
   }
 });
 
@@ -43,6 +43,12 @@ test("CSS : palette claire conservée, palette sombre de la direction, identique
   for (const j of ["--c-fond: #171b1f", "--c-surface: #22282d", "--c-aplat: #2d3336", "--c-texte: #f7f6f2", "--c-texte-doux: #c4cdd2", "--c-bord: #89949c", "--c-focus: #9dc7ff", "--c-sombre: #101417", "--c-avis-fond: #373327", "--c-avis-bord: #d7b674", "--c-avis-texte: #fff2cf", "--c-alerte: #ffb5ae", "--c-succes: #a9e3be", "--c-bouton-fond: #f1f0ec", "--c-bouton-texte: #1b1f24", "color-scheme: dark"]) {
     assert.ok(manuel.includes(j), j);
   }
+});
+
+test("CSS : la commande suit l'ordre du document (aucun order), sur sa propre rangée sous « Menu »", () => {
+  const sans = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.ok(!/\.theme[^{]*\{[^}]*\border:/.test(sans), "aucune propriété order sur la commande");
+  assert.match(sans, /\.menu-js \.theme \{ flex-basis: 100%; \}/);
 });
 
 test("CSS : commande masquée sans script ; images sans filtre ; contraste forcé laissé au système", () => {

@@ -15,8 +15,8 @@
 
   Le mouvement est entièrement en CSS (transitions réversibles depuis l'état courant) ; ce script ne fait que
   basculer l'état. Ouvert : bouton aria-expanded="true", libellé « Fermer », focus sur le premier lien, page
-  figée sans changer de largeur, contenu derrière inerte, Tab et Maj+Tab bouclent sur marque, choix de thème
-  (s'ils sont affichés), bouton et liens,
+  figée sans changer de largeur, contenu derrière inerte, Tab et Maj+Tab bouclent sur marque, bouton, choix de
+  thème (s'ils sont affichés, rangée sous le bouton) et liens,
   Échap ferme et rend le focus au bouton. Fermé : volet inerte et masqué, aucun lien atteignable.
 */
 (function () {
@@ -40,7 +40,7 @@
       marque: marque,
       libelle: bouton.querySelector(".menu-bouton__libelle"),
       liens: Array.prototype.slice.call(volet.querySelectorAll("a[href]")),
-      // Commande « Thème » (js/theme.js) : visible dans l'en-tête au-dessus du volet, elle reste dans la boucle.
+      // Commande « Thème » (js/theme.js) : sous le bouton, au-dessus du volet, elle reste dans la boucle.
       theme: racine.classList.contains("theme-js") ? Array.prototype.slice.call(entete.querySelectorAll(".theme__choix")) : [],
     };
   };
@@ -107,7 +107,7 @@
       return;
     }
     if (ev.key !== "Tab") return;
-    var boucle = [p.marque].concat(p.theme, [p.bouton], p.liens);
+    var boucle = [p.marque, p.bouton].concat(p.theme, p.liens);   // ordre du document et ordre visuel
     var i = boucle.indexOf(document.activeElement);
     if (ev.shiftKey && i <= 0) {
       ev.preventDefault();

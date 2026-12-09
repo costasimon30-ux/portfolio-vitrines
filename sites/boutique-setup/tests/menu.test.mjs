@@ -226,7 +226,7 @@ test("menu.js : en-tête incomplet au premier clic pendant l'analyse → repli i
   assert.ok(m.erreurs.some((e) => /menu indisponible/.test(e)));
 });
 
-test("menu.js : avec la commande « Thème » affichée, la boucle passe par marque, Clair, Sombre, bouton et liens", () => {
+test("menu.js : avec la commande « Thème » affichée, la boucle suit le document : marque, bouton, Clair, Sombre, liens", () => {
   const m = monter({ theme: true });
   m.cliquer();
   m.marque.focus();
@@ -237,6 +237,8 @@ test("menu.js : avec la commande « Thème » affichée, la boucle passe par mar
   assert.equal(m.touche("Tab"), false, "Sombre est dans la boucle : Tab reste natif");
   m.choixTheme[0].focus();
   assert.equal(m.touche("Tab", true), false, "Clair est dans la boucle : Maj+Tab reste natif");
+  const src = lire("js/menu.js");
+  assert.match(src, /var boucle = \[p\.marque, p\.bouton\]\.concat\(p\.theme, p\.liens\);/, "ordre de la boucle = ordre du document (CR-LP-THEME-01)");
 });
 
 test("menu.js : sans theme-js (thème sans script), les choix masqués restent hors de la boucle", () => {

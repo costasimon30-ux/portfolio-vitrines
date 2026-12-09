@@ -354,8 +354,8 @@ html.menu-ouvert { overflow: hidden; }
 }
 
 /* Commande « Thème » (js/theme.js). Sans script elle ne pourrait pas agir : elle n'existe qu'avec theme-js.
-   État courant : remplissage, bordure et coche, distincts du contour de focus. Sous 600 px, elle passe sur une
-   deuxième rangée de l'en-tête sans déplacer « Menu ». */
+   État courant : remplissage, bordure et coche, distincts du contour de focus. Elle est sur une deuxième
+   rangée de l'en-tête, sans déplacer « Menu », qui reste à droite de la première. */
 .theme { display: none; }
 .theme-js .theme { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-4) var(--e-8); }
 .theme__titre { margin-inline-end: var(--e-4); font-size: .9375rem; font-weight: 700; }
@@ -378,10 +378,9 @@ html.menu-ouvert { overflow: hidden; }
 .theme__choix:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .theme__choix[aria-pressed="true"] { border-color: var(--c-bouton-fond); background: var(--c-bouton-fond); color: var(--c-bouton-texte); font-weight: 700; }
 .theme__choix[aria-pressed="true"]::before { content: "✓" / ""; }
-.menu-js .theme { order: 3; flex-basis: 100%; }
-@media (min-width: 37.5em) {  /* 600 px : sur la rangée de la marque, juste avant « Menu » */
-  .menu-js .theme { order: 0; flex-basis: auto; margin-inline-start: auto; }
-}
+/* Placée après « Menu » dans le HTML, elle occupe à toutes les largeurs la rangée sous la marque et « Menu » :
+   ordre du document, ordre visuel et boucle de focus du menu ouvert coïncident (CR-LP-THEME-01). Aucun `order`. */
+.menu-js .theme { flex-basis: 100%; }
 
 .site-footer {
   padding-block: var(--e-32);
