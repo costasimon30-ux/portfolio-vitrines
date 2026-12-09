@@ -73,21 +73,22 @@ function element(tag, props = {}) {
   return el;
 }
 let doc;
-function monter({ sansBouton = false, analyse = "terminee" } = {}) {
+function monter({ sansBouton = false, analyse = "terminee", theme = false } = {}) {
   const liens = ["Accueil", "Catalogue", "Panier"].map((t) => element("a", { texte: t }));
   const libelle = element("span", { texte: "Menu" });
   const bouton = element("button", { id: "menu-bouton", qs: { ".menu-bouton__libelle": libelle } });
   libelle.parent = bouton;
   const volet = element("nav", { qsa: { "a[href]": liens } });
   const marque = element("a", { texte: "Ligne Posée" });
-  const entete = element("header", { bas: 111, qs: { ".marque": marque } });
+  const choixTheme = ["Clair", "Sombre"].map((t) => element("button", { texte: t }));
+  const entete = element("header", { bas: 111, qs: { ".marque": marque }, qsa: { ".theme__choix": choixTheme } });
   const avis = element("div", { classes: ["avis-demo"] });
   const lien = element("a", { texte: "Aller au contenu" });
   const main = element("main");
   const pied = element("footer");
   const script = element("script");
   const styles = new Map();
-  const racine = element("html");
+  const racine = element("html", { classes: theme ? ["theme-js"] : [] });
   racine.clientWidth = 1425;
   racine.style = { setProperty: (k, v) => styles.set(k, v), removeProperty: (k) => styles.delete(k) };
   const ecouteursDoc = {};
@@ -109,7 +110,7 @@ function monter({ sansBouton = false, analyse = "terminee" } = {}) {
   if (analyse === "terminee") finAnalyse();
   const cliquer = (cible = bouton) => { for (const f of ecouteursDoc.click ?? []) f({ target: cible }); };
   const touche = (key, shiftKey = false) => { let bloque = false; for (const f of ecouteursDoc.keydown ?? []) f({ key, shiftKey, preventDefault: () => { bloque = true; } }); return bloque; };
-  return { racine, bouton, volet, liens, marque, libelle, main, pied, lien, avis, entete, styles, touche, cliquer, finAnalyse, erreurs, classeAvantInit, win: ecouteursWin };
+  return { choixTheme, racine, bouton, volet, liens, marque, libelle, main, pied, lien, avis, entete, styles, touche, cliquer, finAnalyse, erreurs, classeAvantInit, win: ecouteursWin };
 }
 
 test("menu.js : classe posée avant le rendu ; état fermé initial : volet inerte, bouton « Ouvrir le menu »", () => {
@@ -223,4 +224,25 @@ test("menu.js : en-tête incomplet au premier clic pendant l'analyse → repli i
   m.cliquer(m.bouton);
   assert.equal(m.racine.classList.contains("menu-js"), false);
   assert.ok(m.erreurs.some((e) => /menu indisponible/.test(e)));
+});
+
+test("menu.js : avec la commande « Thème » affichée, la boucle passe par marque, Clair, Sombre, bouton et liens", () => {
+  const m = monter({ theme: true });
+  m.cliquer();
+  m.marque.focus();
+  assert.equal(m.touche("Tab", true), true); assert.equal(doc.activeElement, m.liens[2], "avant la marque : Panier");
+  m.liens[2].focus();
+  assert.equal(m.touche("Tab"), true); assert.equal(doc.activeElement, m.marque, "après Panier : la marque");
+  m.choixTheme[1].focus();
+  assert.equal(m.touche("Tab"), false, "Sombre est dans la boucle : Tab reste natif");
+  m.choixTheme[0].focus();
+  assert.equal(m.touche("Tab", true), false, "Clair est dans la boucle : Maj+Tab reste natif");
+});
+
+test("menu.js : sans theme-js (thème sans script), les choix masqués restent hors de la boucle", () => {
+  const m = monter();
+  m.cliquer();
+  m.choixTheme[0].focus();
+  assert.equal(m.touche("Tab"), true, "élément hors boucle : ramené au début");
+  assert.equal(doc.activeElement, m.marque);
 });

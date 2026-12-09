@@ -33,6 +33,12 @@
   --c-avis-bord: #8a6500;
   --c-alerte: #8f1d1d;
   --c-succes: #1f6b3a;
+  --c-avis-texte: #1b1f24;
+  --c-bouton-fond: #1b1f24;      /* bouton principal et choix de thème actif */
+  --c-bouton-texte: #fbfbfa;
+  --c-bouton2-bord: #1b1f24;     /* bordure du bouton secondaire */
+  --c-carte-bord: transparent;   /* cartes du catalogue : séparées par la surface blanche sur l'aplat */
+  color-scheme: light;
 
   --e-4: .25rem;
   --e-8: .5rem;
@@ -56,6 +62,62 @@
   --t-h1: clamp(2.5rem, 1.4rem + 4.4vw, 4.5rem);
   --t-h2: clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem);
   --t-intro: clamp(1.125rem, 1rem + .6vw, 1.5rem);
+}
+
+/* Thème sombre (décision du 9 décembre 2026, « Direction artistique — thème clair/sombre »). Il s'applique par
+   le choix manuel (data-theme="sombre", posé par js/theme.js avant le rendu) ou, sans choix manuel, par la
+   préférence du système : sans JavaScript, le CSS seul suit donc encore le système. Les deux blocs portent les
+   mêmes valeurs ; le choix « Clair » (data-theme="clair") garde les jetons ci-dessus. Les images ne reçoivent
+   aucun filtre. */
+:root[data-theme="sombre"] {
+  --c-fond: #171b1f;
+  --c-surface: #22282d;
+  --c-aplat: #2d3336;
+  --c-encre: #f7f6f2;
+  --c-texte: #f7f6f2;
+  --c-texte-doux: #c4cdd2;
+  --c-filet: #89949c;
+  --c-bord: #89949c;
+  --c-focus: #9dc7ff;
+  --c-focus-sombre: #9dc7ff;
+  --c-sombre: #101417;
+  --c-sur-sombre: #f7f6f2;
+  --c-avis-fond: #373327;
+  --c-avis-bord: #d7b674;
+  --c-avis-texte: #fff2cf;
+  --c-alerte: #ffb5ae;
+  --c-succes: #a9e3be;
+  --c-bouton-fond: #f1f0ec;
+  --c-bouton-texte: #1b1f24;
+  --c-bouton2-bord: #89949c;
+  --c-carte-bord: #89949c;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) {
+    --c-fond: #171b1f;
+    --c-surface: #22282d;
+    --c-aplat: #2d3336;
+    --c-encre: #f7f6f2;
+    --c-texte: #f7f6f2;
+    --c-texte-doux: #c4cdd2;
+    --c-filet: #89949c;
+    --c-bord: #89949c;
+    --c-focus: #9dc7ff;
+    --c-focus-sombre: #9dc7ff;
+    --c-sombre: #101417;
+    --c-sur-sombre: #f7f6f2;
+    --c-avis-fond: #373327;
+    --c-avis-bord: #d7b674;
+    --c-avis-texte: #fff2cf;
+    --c-alerte: #ffb5ae;
+    --c-succes: #a9e3be;
+    --c-bouton-fond: #f1f0ec;
+    --c-bouton-texte: #1b1f24;
+    --c-bouton2-bord: #89949c;
+    --c-carte-bord: #89949c;
+    color-scheme: dark;
+  }
 }
 
 /* ---------- 2. Base ---------- */
@@ -130,6 +192,7 @@ main:focus { outline: none; }
   padding-block: var(--e-8);
   background: var(--c-avis-fond);
   border-bottom: 1px solid var(--c-avis-bord);
+  color: var(--c-avis-texte);
   font-size: .9375rem;
   line-height: 1.4;
 }
@@ -290,6 +353,36 @@ html.menu-ouvert { overflow: hidden; }
   .menu-js .nav-principale :focus-visible { outline-color: var(--c-focus-sombre); }
 }
 
+/* Commande « Thème » (js/theme.js). Sans script elle ne pourrait pas agir : elle n'existe qu'avec theme-js.
+   État courant : remplissage, bordure et coche, distincts du contour de focus. Sous 600 px, elle passe sur une
+   deuxième rangée de l'en-tête sans déplacer « Menu ». */
+.theme { display: none; }
+.theme-js .theme { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-4) var(--e-8); }
+.theme__titre { margin-inline-end: var(--e-4); font-size: .9375rem; font-weight: 700; }
+.theme__choix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-4);
+  min-width: var(--cible);
+  min-height: var(--cible);
+  padding: 0 var(--e-12);
+  border: 2px solid var(--c-bord);
+  border-radius: .25rem;
+  background: var(--c-surface);
+  color: var(--c-texte);
+  font: inherit;
+  font-size: .9375rem;
+  cursor: pointer;
+}
+.theme__choix:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.theme__choix[aria-pressed="true"] { border-color: var(--c-bouton-fond); background: var(--c-bouton-fond); color: var(--c-bouton-texte); font-weight: 700; }
+.theme__choix[aria-pressed="true"]::before { content: "✓" / ""; }
+.menu-js .theme { order: 3; flex-basis: 100%; }
+@media (min-width: 37.5em) {  /* 600 px : sur la rangée de la marque, juste avant « Menu » */
+  .menu-js .theme { order: 0; flex-basis: auto; margin-inline-start: auto; }
+}
+
 .site-footer {
   padding-block: var(--e-32);
   background: var(--c-aplat);
@@ -343,10 +436,10 @@ html.menu-ouvert { overflow: hidden; }
   justify-content: center;
   min-height: 3rem;
   padding: var(--e-8) var(--e-24);
-  border: 2px solid var(--c-encre);
+  border: 2px solid var(--c-bouton-fond);
   border-radius: .25rem;
-  background: var(--c-encre);
-  color: var(--c-fond);
+  background: var(--c-bouton-fond);
+  color: var(--c-bouton-texte);
   font: inherit;
   font-weight: 700;
   text-decoration: none;
@@ -354,7 +447,7 @@ html.menu-ouvert { overflow: hidden; }
   transition: background-color .15s ease, color .15s ease, border-color .15s ease;
 }
 .bouton:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
-.bouton--secondaire { background: var(--c-surface); color: var(--c-encre); }
+.bouton--secondaire { background: var(--c-surface); color: var(--c-encre); border-color: var(--c-bouton2-bord); }
 .bouton--secondaire:hover { background: var(--c-aplat); }
 .bouton[disabled] { opacity: .55; cursor: not-allowed; text-decoration: none; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--e-12); margin-top: var(--e-24); }
@@ -380,7 +473,7 @@ html.menu-ouvert { overflow: hidden; }
 .case input, .variante input { flex: none; width: 1.375rem; height: 1.375rem; margin: 0; accent-color: var(--c-encre); }
 .aide { margin-top: var(--e-4); color: var(--c-texte-doux); font-size: .875rem; line-height: 1.45; }
 .erreur-champ { margin-top: var(--e-4); color: var(--c-alerte); font-size: .9375rem; font-weight: 700; }
-input[aria-invalid="true"] { border-color: var(--c-alerte); }
+input[aria-invalid="true"], .ligne-panier__qte input[aria-invalid="true"] { border-color: var(--c-alerte); }  /* plus précis que la règle du champ de quantité */
 
 .etiquettes { display: flex; flex-wrap: wrap; gap: var(--e-4); }
 .etiquettes li {
@@ -536,7 +629,7 @@ main.accueil { padding-bottom: 0; }
   min-width: 0;
   padding: var(--e-16);
   background: var(--c-surface);
-  border: 1px solid transparent;
+  border: 1px solid var(--c-carte-bord);
   border-radius: .25rem;
 }
 .carte:hover { border-color: var(--c-encre); }
@@ -780,4 +873,5 @@ html.page-attente .site-footer { visibility: hidden; }
   .nav-principale a[aria-current="page"] { border-bottom-color: Highlight; }
   .variante:has(input:checked) { outline: 2px solid Highlight; }
   .carte__titre a:focus-visible::after { outline-color: Highlight; }
+  .theme__choix[aria-pressed="true"] { border-color: Highlight; }
 }

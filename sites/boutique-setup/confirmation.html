@@ -7,6 +7,7 @@
 <meta name="description" content="Fin de la simulation de Ligne Posée, boutique fictive : récapitulatif figé de la simulation terminée dans l’onglet. Aucune commande n’a été envoyée et aucun paiement n’a été effectué.">
 <meta name="robots" content="noindex, follow">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/style.css">
 <script src="js/menu.js"></script>
 </head>
@@ -20,6 +21,11 @@
 <header class="site-header">
   <div class="container site-header__inner">
     <a class="marque" href="index.html" aria-label="Ligne Posée, boutique fictive — accueil">Ligne Posée <small>boutique fictive</small></a>
+    <div class="theme" role="group" aria-labelledby="theme-titre">
+      <span class="theme__titre" id="theme-titre">Thème</span>
+      <button class="theme__choix" type="button" data-theme-choix="clair" aria-pressed="false">Clair</button>
+      <button class="theme__choix" type="button" data-theme-choix="sombre" aria-pressed="false">Sombre</button>
+    </div>
     <button class="menu-bouton" id="menu-bouton" type="button" aria-expanded="false" aria-controls="volet-nav" aria-label="Ouvrir le menu">
       <span class="menu-bouton__libelle">Menu</span><span class="menu-bouton__icone" aria-hidden="true"></span>
     </button>
