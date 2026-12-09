@@ -1,5 +1,37 @@
 # QA — Ligne Posée / boutique-setup
 
+## Recette indépendante ciblée du thème — 9 décembre 2026 — source `50ab99b`
+
+**Verdict : favorable pour les parcours locaux et états de thème effectivement exercés sur `50ab99b6098f1e484c70a67cfcfe9a6498ec8d54` ; aucun défaut nouveau reproductible relevé dans ces scénarios.** Le zoom navigateur natif à 200 %, le contraste forcé et la préférence de mouvement réduit n'ont pas pu être activés dans ce navigateur : ce verdict ne les couvre pas. Il ne valide pas non plus une publication Cloudflare.
+
+### Source, assemblage et version servie
+
+- Worktree propre avant essai ; `origin/main` actualisé puis checkout du SHA exact. Le diff du candidat est limité à `sites/boutique-setup/` : sept HTML, CSS, `js/theme.js`, menu, manifeste et tests. `node scripts/assemble-site.mjs boutique-setup --environment production` sous **Node 22.23.2** : code 0, **89 fichiers**, **1 151,6 Kio**, `noindex, follow` pour les pages et la 404, **88 règles MIME** ; `js/theme.js` figure dans le paquet. `node --test sites/boutique-setup/tests/theme.test.mjs sites/boutique-setup/tests/menu.test.mjs` : **24 réussites, 0 échec**. Ces tests du dépôt complètent les observations navigateur, sans s'y substituer.
+- Le paquet a été servi localement en HTTP sur `127.0.0.1:8830`. Vérification publique ciblée le 9 décembre : `/js/theme.js` répond encore **404** sur le Worker Ligne Posée. Le nouveau thème est donc identifié comme **source Git et paquet local**, sans revendication de recette hébergée de ce lot. Le serveur statique Python n'applique ni `_headers` ni le routage 404 Cloudflare : le statut HTTP d'une vraie URL absente et les MIME du nouvel artefact sur Workers restent à contrôler après une publication autorisée. Aucune action Cloudflare par QA.
+
+### Sept pages, couleurs et formats
+
+| Contrôle indépendant dans Chrome | Observation |
+| --- | --- |
+| Accueil, catalogue, fiche `produit.html?modele=sup-03`, panier, commande, confirmation et `404.html` à **320, 375, 768, 1440 px CSS**, en **Clair et Sombre** | **56 états** parcourus : H1 attendu, fond calculé `rgb(251, 251, 250)` en Clair et `rgb(23, 27, 31)` en Sombre, choix annoncé par `aria-pressed`, aucune largeur `scrollWidth > clientWidth`. Les boutons Clair/Sombre mesurent chacun **44 px de haut**. Le thème s'applique aussi aux pages vides de panier/commande et à la 404 locale. |
+| Préférence initiale et persistance | Sur une origine locale neuve, la préférence système observée était **Sombre** (`matchMedia` vrai) : aucun `data-theme` manuel, fond sombre et bouton Sombre pressé. Choix explicite Clair : fond clair et état pressé mis à jour ; après navigation et rechargement, Clair demeure. Choix Sombre sur le panier : la commande et la confirmation restent sombres. Le changement de préférence système en cours de visite, l'absence de stockage et l'absence de flash au premier rendu n'ont pas été provoqués dynamiquement ; la source place le script classique avant la feuille CSS. |
+| Contrastes recalculés sur les jetons sombres livrés | Texte/fond **16,01:1**, texte/surface **13,78:1**, texte doux/surface **9,23:1**, bande de fiction **11,32:1**, texte/bouton principal **14,52:1**, alerte/surface **8,85:1**, focus/surface **8,55:1**. Calcul sRGB indépendant ; ce n'est pas une mesure de tous les pixels ou de tous les composants. Les WebP n'ont pas de filtre CSS ajouté par ce lot. |
+
+### Menu, clavier, catalogue, panier et erreurs
+
+- **Menu sur catalogue Sombre, 320 × 568 :** clic sur « Ouvrir le menu » → `aria-expanded=true`, focus sur Accueil ; volet stabilisé visible avec Accueil, Catalogue et Panier, commande de thème encore visible. `Maj+Tab` depuis Accueil place le focus sur « Fermer le menu » avec contour `solid`. Clic sur Clair pendant l'ouverture : volet toujours ouvert et thème Clair appliqué. `Échap` referme, `aria-expanded=false`, focus rendu au bouton ; Clair persiste après rechargement. Capture visuelle du volet mobile contrôlée après transition.
+- **Catalogue et parcours :** 20 cartes sur catalogue chargé. Recherche d'un terme absent : « 0 modèle sur 20 : aucun résultat » et message de repli lisibles. Fiche `sup-03` : sélection de la variante « Aspect aluminium brossé » → `LP-SUP-03-04`, **169 €** ; ajout confirmé, panier à une unité. Dans le panier Sombre, `ArrowUp` sur la quantité passe de 1 à 2 et actualise le total produits à **338,00 €**. Commande Express **9,90 €** → total **347,90 €** ; confirmation de la même référence, quantité et somme, avec annonce explicite d'absence de commande et de paiement. La saisie automatisée directe du champ de quantité par `fill` n'a pas déclenché sa mise à jour ; le contrôle au clavier natif a fonctionné. Ce point n'est pas qualifié de défaut du site sans reproduction par saisie utilisateur ordinaire.
+- **Erreur du JSON :** second serveur local identique au paquet, sauf `GET /data/catalogue.json` forcé à **503**. Le catalogue Sombre montre « Catalogue indisponible », explique l'absence de recherche/filtres/fiches et présente les **20 noms** en liste de repli, sur une surface sombre au texte clair. Cet essai ne reproduit ni un retard JSON de 10 s ni le bouton de relance associé à ce retard.
+- **Sans scripts :** troisième serveur local ajoute `Content-Security-Policy: script-src 'none'` aux réponses, sans changer les fichiers. Catalogue à 320 px avec préférence système sombre : commande de thème masquée, bouton de menu masqué, liens Accueil/Catalogue/Panier visibles et atteignables, liste de repli des vingt noms et aucun débordement horizontal. Ce blocage CSP n'est pas un réglage natif « JavaScript désactivé ».
+
+### Réserves de méthode et suivi
+
+- **Zoom natif 200 % non vérifié.** Trois raccourcis `Ctrl+plus` n'ont changé ni `devicePixelRatio` (1), ni `innerWidth` (320), ni `visualViewport.scale` (1). À **160 px CSS** sur catalogue avec menu ouvert, `scrollWidth=clientWidth=145` et les deux choix de thème ainsi que les trois destinations existent dans la mise en page ; ce proxy n'est pas assimilé à un zoom natif.
+- **Contraste forcé et mouvement réduit non activés en navigateur.** Inspection statique seulement : `@media (forced-colors: active)` conserve traits d'état, sélection et focus via couleurs système ; aucune règle `forced-color-adjust: none` trouvée. `@media (prefers-reduced-motion: reduce)` coupe transitions et animations. Aucune conformité en ces modes n'est conclue à partir de la seule source.
+- Pas de lecteur d'écran, d'appareil physique, d'autre navigateur, de panne réelle du stockage, de test exhaustif des messages et focus d'erreur, ni de nouvelle recette JSON retardé. Les clôtures antérieures de LP-QA-01/02/03 et PUB-11-01 gardent leurs versions et limites propres ; le candidat thème ne les étend pas automatiquement à un nouvel artefact hébergé.
+
+---
+
 ## Contrôle HTTP ciblé de LP-QA-02 — 8 décembre 2026
 
 GET indépendant de `https://ligne-posee.costa-simon30.workers.dev/assets/produits/NOTICE.md` : **HTTP 200**, `Content-Type: text/plain; charset=utf-8`, **1 455 octets**. La réponse contient la notice des illustrations générées. **LP-QA-02 : clos pour l'accessibilité de cette URL publique et son type HTTP à cette date**, en complément de sa clôture sur l'artefact local du rapport `bb2dec5` ci-dessous. Le constat public antérieur de 404 concernait l'ancienne URL `/NOTICE-VISUELS.md` et reste conservé comme historique. Aucun autre parcours Ligne Posée, inventaire exhaustif du Worker ou Dashboard n'a été rejoué ici ; ce GET ne clôt pas PUB-11-01 ni les autres réserves.
